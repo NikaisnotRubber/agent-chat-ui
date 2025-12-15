@@ -1,11 +1,12 @@
 /**
  * Embedding Knowledge Base
- * 
+ *
  * Pre-computed embeddings for classification categories
  * Knowledge extracted from JiraCSServer/src/prompts/templates
  */
 
 import { Subcategory, Category } from "../types";
+import { getEmbeddings } from "./gemini-client";
 
 /**
  * Category definition with keywords and examples for embedding
