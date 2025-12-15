@@ -1,0 +1,209 @@
+### Simple LangGraph Backend - API 測試
+### 可在 VS Code REST Client 或 IntelliJ HTTP Client 中執行
+
+@baseUrl = http://localhost:3001
+
+### ============================================
+### 服務資訊
+### ============================================
+
+### 取得服務資訊
+GET {{baseUrl}}/api/info
+
+### ============================================
+### Thread 管理
+### ============================================
+
+### 列出所有 Threads
+GET {{baseUrl}}/api/threads
+
+### 創建新 Thread
+# @name createThread
+POST {{baseUrl}}/api/threads
+Content-Type: application/json
+
+{
+    "metadata": {
+        "reporter": "test@example.com",
+        "source": "http-client"
+    }
+}
+
+### 使用創建的 Thread ID
+@threadId = {{createThread.response.body.thread_id}}
+
+### ============================================
+### 串流測試 - 登入問題
+### ============================================
+
+### 登入問題測試
+POST {{baseUrl}}/api/threads/{{threadId}}/runs/stream
+Content-Type: application/json
+
+{
+    "input": {
+        "messages": [{
+            "type": "human",
+            "content": "我登入不了 Jira，一直顯示密碼錯誤"
+        }]
+    },
+    "streamMode": ["values", "messages"]
+}
+
+### ============================================
+### 串流測試 - 專案創建
+### ============================================
+
+### 專案創建 (缺少資訊)
+POST {{baseUrl}}/api/threads/{{threadId}}/runs/stream
+Content-Type: application/json
+
+{
+    "input": {
+        "messages": [{
+            "type": "human",
+            "content": "幫我創建一個新專案"
+        }]
+    }
+}
+
+### 專案創建 (完整資訊)
+POST {{baseUrl}}/api/threads/{{threadId}}/runs/stream
+Content-Type: application/json
+
+{
+    "input": {
+        "messages": [{
+            "type": "human",
+            "content": "創建專案：專案名稱 Marketing 2025，專案代碼 MKT2025，類型 Software，模板 Scrum，負責人 mary@company.com"
+        }]
+    }
+}
+
+### ============================================
+### 串流測試 - Issue 創建
+### ============================================
+
+### Bug 回報
+POST {{baseUrl}}/api/threads/{{threadId}}/runs/stream
+Content-Type: application/json
+
+{
+    "input": {
+        "messages": [{
+            "type": "human",
+            "content": "在 PROJ 專案建立一個 Bug：使用者登入後頁面空白"
+        }]
+    }
+}
+
+### Task 創建 (最小資訊)
+POST {{baseUrl}}/api/threads/{{threadId}}/runs/stream
+Content-Type: application/json
+
+{
+    "input": {
+        "messages": [{
+            "type": "human",
+            "content": "幫我建一個 Task"
+        }]
+    }
+}
+
+### ============================================
+### 串流測試 - 權限請求
+### ============================================
+
+### 權限請求
+POST {{baseUrl}}/api/threads/{{threadId}}/runs/stream
+Content-Type: application/json
+
+{
+    "input": {
+        "messages": [{
+            "type": "human",
+            "content": "我需要 PROJ-001 專案的管理員權限"
+        }]
+    }
+}
+
+### ============================================
+### 串流測試 - UI 導航
+### ============================================
+
+### 找設定
+POST {{baseUrl}}/api/threads/{{threadId}}/runs/stream
+Content-Type: application/json
+
+{
+    "input": {
+        "messages": [{
+            "type": "human",
+            "content": "哪裡可以找到看板設定？"
+        }]
+    }
+}
+
+### ============================================
+### 串流測試 - 複雜問題
+### ============================================
+
+### 整合問題
+POST {{baseUrl}}/api/threads/{{threadId}}/runs/stream
+Content-Type: application/json
+
+{
+    "input": {
+        "messages": [{
+            "type": "human",
+            "content": "我們想整合 Jira 和 GitLab，自動同步 commit 到 Issue，要怎麼設定？"
+        }]
+    }
+}
+
+### ============================================
+### 串流測試 - 一般問題 / 非 Jira
+### ============================================
+
+### 一般問題
+POST {{baseUrl}}/api/threads/{{threadId}}/runs/stream
+Content-Type: application/json
+
+{
+    "input": {
+        "messages": [{
+            "type": "human",
+            "content": "今天天氣如何？"
+        }]
+    }
+}
+
+### 模糊輸入
+POST {{baseUrl}}/api/threads/{{threadId}}/runs/stream
+Content-Type: application/json
+
+{
+    "input": {
+        "messages": [{
+            "type": "human",
+            "content": "hi"
+        }]
+    }
+}
+
+### ============================================
+### 多輪對話測試
+### ============================================
+
+### 續接對話 (補充資訊)
+POST {{baseUrl}}/api/threads/{{threadId}}/runs/stream
+Content-Type: application/json
+
+{
+    "input": {
+        "messages": [{
+            "type": "human",
+            "content": "專案代碼是 MYPROJ"
+        }]
+    }
+}
